@@ -41,15 +41,15 @@ public class SecurityConfig {
 				.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 		.authorizeHttpRequests(auth -> auth
 				.requestMatchers(HttpMethod.POST,"/api/v1/auth/**").permitAll()
-				.requestMatchers(HttpMethod.DELETE,"/**").denyAll()
+				.requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
 				.requestMatchers(HttpMethod.GET,"/api/v1/ingresos/**").hasAnyRole("ASOCIADO","VIGILANTE")
 				.requestMatchers(HttpMethod.POST,"/api/v1/ingresos/**").hasRole("VIGILANTE")
 				.requestMatchers(HttpMethod.PUT,"/api/v1/ingresos/**").hasRole("VIGILANTE")
-				.requestMatchers(HttpMethod.PATCH,"/api/v1/ingresos/**").hasRole("VIGILANTE")
+				.requestMatchers(HttpMethod.DELETE,"/api/v1/ingresos/**").hasRole("VIGILANTE")
 				.requestMatchers(HttpMethod.GET,"/api/v1/visitas/**").hasRole("VISITA")
 				.requestMatchers(HttpMethod.POST,"/api/v1/visitas/**").hasRole("VISITA")
 				.requestMatchers(HttpMethod.PUT,"/api/v1/visitas/**").hasRole("VISITA")
-				.requestMatchers(HttpMethod.PATCH,"/api/v1/visitas/**").hasRole("VISITA")
+				.requestMatchers(HttpMethod.DELETE,"/api/v1/visitas/**").hasRole("VISITA")
 				.anyRequest().authenticated())
 		.exceptionHandling(ex -> ex
 				.authenticationEntryPoint(entryPoint)

@@ -36,6 +36,8 @@ dependencies {
 	
 	// JWT
 	implementation 'com.auth0:java-jwt:4.4.0'
+	// DOCUMENTACION
+	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.0'
 	// TEST
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'	
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
