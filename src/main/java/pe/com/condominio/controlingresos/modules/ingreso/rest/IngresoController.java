@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -16,6 +17,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import pe.com.condominio.controlingresos.global.response.ApiResponse;
+import pe.com.condominio.controlingresos.modules.ingreso.dto.request.ActualizarIngresoRequest;
 import pe.com.condominio.controlingresos.modules.ingreso.dto.request.CrearIngresoRequest;
 import pe.com.condominio.controlingresos.modules.ingreso.dto.response.IngresoResponse;
 import pe.com.condominio.controlingresos.modules.ingreso.dto.response.ListIngresoResponse;
@@ -33,6 +35,12 @@ public class IngresoController {
 		this.serv = serv;
 	}
 	
+	
+	@Operation(summary = "Listar registro de ingresos.")
+	@ApiResponses({
+		@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200",description = "Se encontraron registros de ingresos."),
+		@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400",description = "Los valores enviado en los parametros de la url no son validos.")
+	})
 	@GetMapping
 	public ResponseEntity<ApiResponse<?>> listar(
 			@RequestParam(name = "page",defaultValue = "1") int page, 
@@ -41,13 +49,19 @@ public class IngresoController {
 		return ResponseEntity.ok(ApiResponse.ok("se encontraron resultados.", data));
 	}
 	
+
+	@Operation(summary = "Obtener un registro de ingreso.")
+	@ApiResponses({
+		@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200",description = "Se encontro un registro de ingreso por su codigo."),
+		@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400",description = "Los valores enviado en los parametros de la url no son validos.")
+	})
 	@GetMapping("/{id}")
 	public ResponseEntity<ApiResponse<?>> get(@PathVariable("id") String id){
 		IngresoResponse ingreso = serv.get(id);
 		return ResponseEntity.ok(ApiResponse.ok("Se encontraron resultados", ingreso));
 	}
 	
-	@Operation(summary = "Crear un registro.")
+	@Operation(summary = "Crear un registro de ingreso.")
 	@ApiResponses({
 		@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "201",description = "Registro creado"),
 		@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400",description = "Los campos del cuerpo de la peticion no son validos.")
@@ -55,11 +69,23 @@ public class IngresoController {
 	@PostMapping
 	public ResponseEntity<ApiResponse<?>> create(@RequestBody CrearIngresoRequest request) {
 		serv.crearIngreso(request);
-		return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.ok("Realizado ingreso correctamente."));
+		return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.ok("Ingreso creado correctamente."));
 	}
-	@Operation(summary = "Eliminar un registro.")
+	
+	@Operation(summary = "Actualizar registro de ingreso.")
 	@ApiResponses({
-		@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "204",description = "Registro eliminado"),
+		@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "202",description = "Se ha realizado la actualizacion del registro."),
+		@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400",description = "Los valores enviado en los parametros de la url o el body de la peticion no son validos.")
+	})
+	@PutMapping("/{id}")
+	public ResponseEntity<ApiResponse<?>> update(@PathVariable(name = "id") String id, @RequestBody ActualizarIngresoRequest request) {
+		serv.updatedIngreso(id, request);
+		return ResponseEntity.status(HttpStatus.ACCEPTED).body(ApiResponse.ok("Ingreso actualizado correctamente"));
+	}
+	
+	@Operation(summary = "Eliminar un registro de ingreso.")
+	@ApiResponses({
+		@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "204",description = "Ingreso eliminado"),
 		@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "404",description = "No existe el ingreso")
 	})
 	@DeleteMapping("/{id}")

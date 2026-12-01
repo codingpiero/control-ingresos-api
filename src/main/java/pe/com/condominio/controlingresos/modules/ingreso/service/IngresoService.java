@@ -7,11 +7,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 import pe.com.condominio.controlingresos.global.exception.BusinessException;
 import pe.com.condominio.controlingresos.global.http.HttpStatus.ErrorCode;
+import pe.com.condominio.controlingresos.modules.ingreso.dto.request.ActualizarIngresoRequest;
 import pe.com.condominio.controlingresos.modules.ingreso.dto.request.CrearIngresoRequest;
 import pe.com.condominio.controlingresos.modules.ingreso.dto.response.IngresoResponse;
 import pe.com.condominio.controlingresos.modules.ingreso.dto.response.ListIngresoResponse;
 import pe.com.condominio.controlingresos.modules.ingreso.dto.response.PageResponse;
 import pe.com.condominio.controlingresos.modules.ingreso.repository.IngresoRepository;
+import pe.com.condominio.controlingresos.modules.ingreso.repository.model.ActualizarIngresoModel;
 import pe.com.condominio.controlingresos.modules.ingreso.repository.model.CrearIngresoModel;
 import pe.com.condominio.controlingresos.modules.ingreso.repository.model.IngresoModel;
 
@@ -124,6 +126,35 @@ public class IngresoService {
 			throw new BusinessException(ErrorCode.INTERNAL_ERROR,"No se ha podido realizar el registro.");
 		}	
 	}
+	
+	@Transactional
+	public void updatedIngreso(String id, ActualizarIngresoRequest request) {
+		if(!esLong(id)) {
+			throw new BusinessException(ErrorCode.VALIDATION_ERROR,"Codigo del registro invalido.");
+		}
+		String tipoIngreso = request.tipoIngreso() == null ? null : request.tipoIngreso().toUpperCase().trim();
+		String direccionVisita = request.direccionVisita().toLowerCase().trim();
+		String placaVehiculo = request.placaVehiculo().toLowerCase().trim();
+		String colorVehiculo = request.colorVehiculo().toLowerCase().trim();
+		Integer cantidadPersonaVehiculo = request.cantidadPersonaVehiculo();
+		
+		if(!tipoIngreso.equals("VEHICULO")) {
+			throw new BusinessException(ErrorCode.VALIDATION_ERROR,"No puedes actualizar los datos cuando el ingreso es de tipo persona.");
+		}
+		
+		ActualizarIngresoModel model = new ActualizarIngresoModel();
+		model.setId(Long.parseLong(id.trim()));
+		model.setDireccionVisita(direccionVisita);
+		model.setPlacaVehiculo(placaVehiculo);
+		model.setColorVehiculo(colorVehiculo);
+		model.setCantidadPersonaVehiculo(cantidadPersonaVehiculo);
+		int filas= repo.updated(model);
+		if(filas == 0 || filas != 1) {
+			throw new BusinessException(ErrorCode.INTERNAL_ERROR, "No se ha podido realizar el registro.");
+		}	
+	}
+	
+	
 	@Transactional
 	public void removeIngreso(String id) {
 		if(!esLong(id)) {

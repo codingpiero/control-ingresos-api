@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository;
 
 import pe.com.condominio.controlingresos.modules.ingreso.repository.mapper.IngresoMapper;
 import pe.com.condominio.controlingresos.modules.ingreso.repository.mapper.ListIngresosMapper;
+import pe.com.condominio.controlingresos.modules.ingreso.repository.model.ActualizarIngresoModel;
 import pe.com.condominio.controlingresos.modules.ingreso.repository.model.CrearIngresoModel;
 import pe.com.condominio.controlingresos.modules.ingreso.repository.model.IngresoModel;
 import pe.com.condominio.controlingresos.modules.ingreso.repository.model.ListIngresoModel;
@@ -109,7 +110,7 @@ public class IngresoRepository {
 				model.getPlacaVehiculo(), model.getColorVehiculo(), model.getCantidadPersonaVehiculo(),
 				model.getObservaciones());
 	}
-
+	
 	public Integer remove(Long id) {
 		String sql = """
 				UPDATE control.ingresos
@@ -120,5 +121,24 @@ public class IngresoRepository {
 				""";
 		return jdbcTemplate.update(sql, id);
 	}
-
+	
+	public Integer updated(ActualizarIngresoModel model) {
+		String sql = """
+				UPDATE control.ingresos
+				SET
+					direccion_visita = ?,
+					placa_vehiculo = ?,
+					color_vehiculo = ?,
+					cantidad_persona_vehiculo = ?
+				WHERE
+				   id = ? AND
+				   estado = true
+				""";
+		return jdbcTemplate.update(sql,
+				model.getDireccionVisita(), 
+				model.getPlacaVehiculo(),
+				model.getColorVehiculo(),
+				model.getCantidadPersonaVehiculo(),
+				model.getId());
+	}
 }
