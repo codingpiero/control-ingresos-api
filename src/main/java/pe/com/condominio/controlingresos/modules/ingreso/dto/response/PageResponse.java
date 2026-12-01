@@ -4,6 +4,7 @@ import java.util.List;
 
 public record PageResponse<T>(
 		List<T> data,
+		int page,
 		int limit,
 		int offset,
 		long total,

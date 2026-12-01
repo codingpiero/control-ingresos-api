@@ -25,18 +25,21 @@ public class IngresoService {
 	@Transactional(readOnly = true)
 	public PageResponse<ListIngresoResponse> listar(int page, int limit){
 		
-		long total = repo.total();
-		int totalPages = (int) Math.ceil((double) total/limit);
-		int offset = (page - 1 ) * limit;
-		
-		if(page < 0 || page > totalPages) {
+		if(limit < 1 ) {
+			throw new BusinessException(ErrorCode.VALIDATION_ERROR,"El limite debe ser mayor o igual a 1.");
+		}
+			
+		if(page < 1) {
 			throw new BusinessException(ErrorCode.VALIDATION_ERROR, "Pagina no disponible.");
 		}
-		if(limit < 1 || limit > 100) {
-			throw new BusinessException(ErrorCode.VALIDATION_ERROR,"El limite debe estar entre 1 y 100.");
+		long total = repo.total();
+		int totalPages = (int) Math.ceil((double) total/limit);
+
+		if(page > Math.max(totalPages, 1)) {
+			throw new BusinessException(ErrorCode.VALIDATION_ERROR, "Pagina no disponible.");
 		}
-		
-		
+		int offset = (page - 1 ) * limit;
+
 		
 		List<ListIngresoResponse> data = repo.list(limit, offset).stream()
 				.map(i -> new ListIngresoResponse(
@@ -52,7 +55,7 @@ public class IngresoService {
 						))
 				.toList();
 		
-		return new PageResponse<>(data,limit,offset,total, totalPages);
+		return new PageResponse<>(data,page,limit,offset,total, totalPages);
 	}
 	
 	@Transactional(readOnly = true)
