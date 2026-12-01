@@ -9,6 +9,8 @@ import pe.com.condominio.controlingresos.global.exception.BusinessException;
 import pe.com.condominio.controlingresos.global.http.HttpStatus.ErrorCode;
 import pe.com.condominio.controlingresos.modules.ingreso.dto.request.CrearIngresoRequest;
 import pe.com.condominio.controlingresos.modules.ingreso.dto.response.IngresoResponse;
+import pe.com.condominio.controlingresos.modules.ingreso.dto.response.ListIngresoResponse;
+import pe.com.condominio.controlingresos.modules.ingreso.dto.response.PageResponse;
 import pe.com.condominio.controlingresos.modules.ingreso.repository.IngresoRepository;
 import pe.com.condominio.controlingresos.modules.ingreso.repository.model.CrearIngresoModel;
 import pe.com.condominio.controlingresos.modules.ingreso.repository.model.IngresoModel;
@@ -18,6 +20,39 @@ public class IngresoService {
 	private final IngresoRepository repo;
 	public IngresoService(IngresoRepository repo) {
 		this.repo = repo;
+	}
+	
+	@Transactional(readOnly = true)
+	public PageResponse<ListIngresoResponse> listar(int page, int limit){
+		
+		long total = repo.total();
+		int totalPages = (int) Math.ceil((double) total/limit);
+		int offset = (page - 1 ) * limit;
+		
+		if(page < 0 || page > totalPages) {
+			throw new BusinessException(ErrorCode.VALIDATION_ERROR, "Pagina no disponible.");
+		}
+		if(limit < 1 || limit > 100) {
+			throw new BusinessException(ErrorCode.VALIDATION_ERROR,"El limite debe estar entre 1 y 100.");
+		}
+		
+		
+		
+		List<ListIngresoResponse> data = repo.list(limit, offset).stream()
+				.map(i -> new ListIngresoResponse(
+						i.getId(),
+						i.getFechaIngreso(),
+						i.getFechaSalida(),
+						i.getTipoDocumento(),
+						i.getNumeroDocumento(),
+						i.getNombresVisita(),
+						i.getApellidosVisita(),
+						i.getDireccionVisita(),
+						i.getPlacaVehiculo()
+						))
+				.toList();
+		
+		return new PageResponse<>(data,limit,offset,total, totalPages);
 	}
 	
 	@Transactional(readOnly = true)

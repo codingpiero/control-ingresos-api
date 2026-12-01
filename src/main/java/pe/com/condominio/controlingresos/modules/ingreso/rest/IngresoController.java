@@ -1,5 +1,6 @@
 package pe.com.condominio.controlingresos.modules.ingreso.rest;
 
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -8,6 +9,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -16,6 +18,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import pe.com.condominio.controlingresos.global.response.ApiResponse;
 import pe.com.condominio.controlingresos.modules.ingreso.dto.request.CrearIngresoRequest;
 import pe.com.condominio.controlingresos.modules.ingreso.dto.response.IngresoResponse;
+import pe.com.condominio.controlingresos.modules.ingreso.dto.response.ListIngresoResponse;
+import pe.com.condominio.controlingresos.modules.ingreso.dto.response.PageResponse;
 import pe.com.condominio.controlingresos.modules.ingreso.service.IngresoService;
 
 @Tag(name = "Ingresos",description = "Registros de ingresos al condominio")
@@ -30,8 +34,11 @@ public class IngresoController {
 	}
 	
 	@GetMapping
-	public String listar() {
-		return "listar ingresos.";
+	public ResponseEntity<ApiResponse<?>> listar(
+			@RequestParam(name = "page",defaultValue = "1") int page, 
+			@RequestParam(name = "limit",defaultValue = "20") int limit) {
+		PageResponse<ListIngresoResponse> data = serv.listar(page,limit);
+		return ResponseEntity.ok(ApiResponse.ok("se encontraron resultados.", data));
 	}
 	
 	@GetMapping("/{id}")
