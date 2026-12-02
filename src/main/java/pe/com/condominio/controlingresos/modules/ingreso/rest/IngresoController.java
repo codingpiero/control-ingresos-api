@@ -5,6 +5,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -92,6 +93,18 @@ public class IngresoController {
 	public ResponseEntity<ApiResponse<?>> remove(@PathVariable(name = "id") String id){
 		serv.removeIngreso(id);
 		return ResponseEntity.noContent().build();
+	}
+	
+	@Operation(summary = "Realiza el registro de la fecha de salida.")
+	@ApiResponses({
+		@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "202",description = "Se realizo el registro de la fecha de salida correctamente."),
+		@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400",description = "Los parametros enviados no son validos."),
+		@io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "500",description = "Error internal del servidor(revisar los logs.)")
+	})
+	@PatchMapping("/{id}")
+	public ResponseEntity<ApiResponse<?>> marcarFechaSalida(@PathVariable(name = "id") String id) {
+		serv.marcarFechaSalida(id);
+		return ResponseEntity.status(HttpStatus.ACCEPTED).body(ApiResponse.ok("Fecha de salida registra correctamente."));
 	}
 
 

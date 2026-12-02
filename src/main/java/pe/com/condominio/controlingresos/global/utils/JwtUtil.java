@@ -17,7 +17,7 @@ import pe.com.condominio.controlingresos.modules.auth.repository.model.CustomUse
 public class JwtUtil {
 	private final String ISSUER = "control-ingresos";
 	private final String secret = "3GDEkJ5gUWobOiidrcvOHXTzazHWRzXw5QqWwycKo7g=";
-	private final long expirationMs = 3600000;
+	private final long expirationMs = 8 * 60 * 60 * 1000L;
 	private Algorithm algorithm = Algorithm.HMAC256(secret);
 	private JWTVerifier jwtVerifier = JWT.require(algorithm).withIssuer(ISSUER).build();
 

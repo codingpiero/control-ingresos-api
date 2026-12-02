@@ -1,5 +1,8 @@
 package pe.com.condominio.controlingresos.modules.ingreso.service;
 
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -13,6 +16,7 @@ import pe.com.condominio.controlingresos.modules.ingreso.dto.response.IngresoRes
 import pe.com.condominio.controlingresos.modules.ingreso.dto.response.ListIngresoResponse;
 import pe.com.condominio.controlingresos.modules.ingreso.dto.response.PageResponse;
 import pe.com.condominio.controlingresos.modules.ingreso.repository.IngresoRepository;
+import pe.com.condominio.controlingresos.modules.ingreso.repository.model.ActualizarFechaSalidaModel;
 import pe.com.condominio.controlingresos.modules.ingreso.repository.model.ActualizarIngresoModel;
 import pe.com.condominio.controlingresos.modules.ingreso.repository.model.CrearIngresoModel;
 import pe.com.condominio.controlingresos.modules.ingreso.repository.model.IngresoModel;
@@ -134,7 +138,7 @@ public class IngresoService {
 		}
 		String tipoIngreso = request.tipoIngreso() == null ? null : request.tipoIngreso().toUpperCase().trim();
 		String direccionVisita = request.direccionVisita().toLowerCase().trim();
-		String placaVehiculo = request.placaVehiculo().toLowerCase().trim();
+		String placaVehiculo = request.placaVehiculo().toUpperCase().trim();
 		String colorVehiculo = request.colorVehiculo().toLowerCase().trim();
 		Integer cantidadPersonaVehiculo = request.cantidadPersonaVehiculo();
 		
@@ -165,6 +169,23 @@ public class IngresoService {
 			throw new BusinessException(ErrorCode.VALIDATION_ERROR,"Registro no eliminado.");
 		}
 	}
+	
+	public void marcarFechaSalida(String id) {
+		if(!esLong(id)) {
+			throw new BusinessException(ErrorCode.VALIDATION_ERROR,"Codigo del registro invalido.");
+		}
+		
+		LocalDateTime ahora = LocalDateTime.ofInstant(Instant.now(),ZoneId.of("America/Lima"));
+		ActualizarFechaSalidaModel model = new ActualizarFechaSalidaModel();
+		model.setId(Long.parseLong(id));
+		model.setFechaSalida(ahora);
+		int filas = repo.updatedFechaSalida(model);
+		if(filas == 0 || filas != 1) {
+			throw new BusinessException(ErrorCode.INTERNAL_ERROR,"Fecha de Salida no registrada");
+		}
+	}
+	
+	
 	public static boolean esLong(String valor) {
 		if(valor == null || valor.isBlank()) return false;
 		try {

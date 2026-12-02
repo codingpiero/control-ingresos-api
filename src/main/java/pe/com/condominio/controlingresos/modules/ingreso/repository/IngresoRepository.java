@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository;
 
 import pe.com.condominio.controlingresos.modules.ingreso.repository.mapper.IngresoMapper;
 import pe.com.condominio.controlingresos.modules.ingreso.repository.mapper.ListIngresosMapper;
+import pe.com.condominio.controlingresos.modules.ingreso.repository.model.ActualizarFechaSalidaModel;
 import pe.com.condominio.controlingresos.modules.ingreso.repository.model.ActualizarIngresoModel;
 import pe.com.condominio.controlingresos.modules.ingreso.repository.model.CrearIngresoModel;
 import pe.com.condominio.controlingresos.modules.ingreso.repository.model.IngresoModel;
@@ -140,5 +141,17 @@ public class IngresoRepository {
 				model.getColorVehiculo(),
 				model.getCantidadPersonaVehiculo(),
 				model.getId());
+	}
+	
+	public Integer updatedFechaSalida(ActualizarFechaSalidaModel model) {
+		String sql = """
+				UPDATE control.ingresos
+					SET
+					fecha_salida = ?
+				WHERE
+				   id = ? AND
+				   estado = true
+				""";
+		return jdbcTemplate.update(sql,model.getFechaSalida(),model.getId());
 	}
 }
