@@ -8,7 +8,7 @@ public record ListIngresoResponse(
 		LocalDateTime fechaSalida,
 		String tipoDocumento,
 		String numeroDocumento,
-		String nombreVisita,
+		String nombresVisita,
 		String apellidosVisita,
 		String direccionVisita,
 		String placaVehiculo) 

@@ -1,6 +1,9 @@
 package pe.com.condominio.controlingresos.modules.ingreso.rest;
 
 
+import java.time.LocalDate;
+
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -20,9 +23,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import pe.com.condominio.controlingresos.global.response.ApiResponse;
 import pe.com.condominio.controlingresos.modules.ingreso.dto.request.ActualizarIngresoRequest;
 import pe.com.condominio.controlingresos.modules.ingreso.dto.request.CrearIngresoRequest;
+import pe.com.condominio.controlingresos.modules.ingreso.dto.request.IngresoFiltro;
 import pe.com.condominio.controlingresos.modules.ingreso.dto.response.IngresoResponse;
-import pe.com.condominio.controlingresos.modules.ingreso.dto.response.ListIngresoResponse;
-import pe.com.condominio.controlingresos.modules.ingreso.dto.response.PageResponse;
 import pe.com.condominio.controlingresos.modules.ingreso.service.IngresoService;
 
 @Tag(name = "Ingresos",description = "Registros de ingresos al condominio")
@@ -44,10 +46,22 @@ public class IngresoController {
 	})
 	@GetMapping
 	public ResponseEntity<ApiResponse<?>> listar(
-			@RequestParam(name = "page",defaultValue = "1") int page, 
-			@RequestParam(name = "limit",defaultValue = "20") int limit) {
-		PageResponse<ListIngresoResponse> data = serv.listar(page,limit);
-		return ResponseEntity.ok(ApiResponse.ok("se encontraron resultados.", data));
+			@RequestParam(name="page",defaultValue = "1") int page, 
+			@RequestParam(name = "limit",defaultValue = "5") int limit,
+			@RequestParam(name = "placa",required = false) String placa,
+			@RequestParam(name = "nombres",required = false) String nombres,
+			@RequestParam(name = "apellidos",required = false) String apellidos,
+			@RequestParam(name = "dni",required = false) String dni,
+			@RequestParam(name = "ingresoDesde",required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate ingresoDesde,
+			@RequestParam(name = "ingresoHasta",required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate ingresoHasta,
+			@RequestParam(name = "salidaDesde",required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)LocalDate salidaDesde,
+			@RequestParam(name = "salidaHasta",required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)LocalDate salidaHasta
+			) {
+		IngresoFiltro filtro = new IngresoFiltro(
+				placa,nombres,apellidos,dni,ingresoDesde,ingresoHasta,salidaDesde,salidaHasta);
+		var result = serv.listar(filtro, page, limit);
+		var msg = result.total() > 0 ? "Se encontraron resultados" : "No se encontraron resultados.";
+		return ResponseEntity.status(HttpStatus.OK).body(ApiResponse.ok(msg,result));
 	}
 	
 
@@ -106,6 +120,5 @@ public class IngresoController {
 		serv.marcarFechaSalida(id);
 		return ResponseEntity.status(HttpStatus.ACCEPTED).body(ApiResponse.ok("Fecha de salida registra correctamente."));
 	}
-
-
+	
 }

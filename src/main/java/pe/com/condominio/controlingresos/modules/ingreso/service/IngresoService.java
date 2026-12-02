@@ -12,6 +12,7 @@ import pe.com.condominio.controlingresos.global.exception.BusinessException;
 import pe.com.condominio.controlingresos.global.http.HttpStatus.ErrorCode;
 import pe.com.condominio.controlingresos.modules.ingreso.dto.request.ActualizarIngresoRequest;
 import pe.com.condominio.controlingresos.modules.ingreso.dto.request.CrearIngresoRequest;
+import pe.com.condominio.controlingresos.modules.ingreso.dto.request.IngresoFiltro;
 import pe.com.condominio.controlingresos.modules.ingreso.dto.response.IngresoResponse;
 import pe.com.condominio.controlingresos.modules.ingreso.dto.response.ListIngresoResponse;
 import pe.com.condominio.controlingresos.modules.ingreso.dto.response.PageResponse;
@@ -20,6 +21,7 @@ import pe.com.condominio.controlingresos.modules.ingreso.repository.model.Actual
 import pe.com.condominio.controlingresos.modules.ingreso.repository.model.ActualizarIngresoModel;
 import pe.com.condominio.controlingresos.modules.ingreso.repository.model.CrearIngresoModel;
 import pe.com.condominio.controlingresos.modules.ingreso.repository.model.IngresoModel;
+import pe.com.condominio.controlingresos.modules.ingreso.repository.model.ListIngresoModel;
 
 @Service
 public class IngresoService {
@@ -27,41 +29,33 @@ public class IngresoService {
 	public IngresoService(IngresoRepository repo) {
 		this.repo = repo;
 	}
-	
+	private ListIngresoResponse toResponse(ListIngresoModel m) {
+        return new ListIngresoResponse(
+                m.getId(),
+                m.getFechaIngreso(),
+                m.getFechaSalida(),
+                m.getTipoDocumento(),
+                m.getNumeroDocumento(),
+                m.getNombresVisita(),   // modelo: nombresVisita → JSON: nombreVisita
+                m.getApellidosVisita(),
+                m.getDireccionVisita(),
+                m.getPlacaVehiculo());
+    }
 	@Transactional(readOnly = true)
-	public PageResponse<ListIngresoResponse> listar(int page, int limit){
-		
-		if(limit < 1 ) {
-			throw new BusinessException(ErrorCode.VALIDATION_ERROR,"El limite debe ser mayor o igual a 1.");
-		}
-			
-		if(page < 1) {
-			throw new BusinessException(ErrorCode.VALIDATION_ERROR, "Pagina no disponible.");
-		}
-		long total = repo.total();
-		int totalPages = (int) Math.ceil((double) total/limit);
-
-		if(page > Math.max(totalPages, 1)) {
-			throw new BusinessException(ErrorCode.VALIDATION_ERROR, "Pagina no disponible.");
-		}
-		int offset = (page - 1 ) * limit;
-
-		
-		List<ListIngresoResponse> data = repo.list(limit, offset).stream()
-				.map(i -> new ListIngresoResponse(
-						i.getId(),
-						i.getFechaIngreso(),
-						i.getFechaSalida(),
-						i.getTipoDocumento(),
-						i.getNumeroDocumento(),
-						i.getNombresVisita(),
-						i.getApellidosVisita(),
-						i.getDireccionVisita(),
-						i.getPlacaVehiculo()
-						))
-				.toList();
-		
-		return new PageResponse<>(data,page,limit,offset,total, totalPages);
+	public PageResponse<ListIngresoResponse> listar(IngresoFiltro filtro, int page, int limit){
+	    page = Math.max(page, 1);
+	    limit = Math.min(Math.max(limit, 1), 100);
+	    int offset = (page - 1) * limit;
+	    List<ListIngresoResponse> data = repo.list(filtro, page, limit)
+	    		.stream()
+	    		.map(this::toResponse)
+	    		.toList();
+	    
+	    long total = repo.total(filtro);
+	    int totalPages = (int) Math.ceil((double) total / limit);
+	    
+	    
+	    return new PageResponse<>(data, page, limit, offset, total, totalPages);
 	}
 	
 	@Transactional(readOnly = true)
